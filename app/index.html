@@ -539,7 +539,7 @@ body.efp-app .efp-back{
     <button type="button" class="sheet-item" data-go="featured"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.2 6.6H21l-5.4 4 2.1 6.4L12 16.8 6.3 20l2.1-6.4L3 9.6h6.8z"/></svg> Featured parts</button>
     <button type="button" class="sheet-item" data-go="vin"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="18" height="12" rx="2"/><path d="M7 10h6M7 14h10"/></svg> VIN search</button>
     <!-- efp-v17-menu -->
-    <button type="button" class="sheet-item" data-go="oem"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg> OEM catalogues</button>
+    <button type="button" class="sheet-item" data-go="oem"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg> Online catalogues</button>
     <button type="button" class="sheet-item" data-go="aisin"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="7" height="6" rx="1"/><rect x="13" y="5" width="7" height="6" rx="1"/><rect x="4" y="13" width="7" height="6" rx="1"/><rect x="13" y="13" width="7" height="6" rx="1"/></svg> AISIN / ADVICS</button>
     <!-- /efp-v17-menu -->
 
@@ -622,11 +622,15 @@ body.efp-app .efp-back{
 
 <!-- efp-v17-oem-sec -->
 <section class="home-sec" id="oem-sec">
-  <h2>OEM catalogues</h2>
-  <p class="home-lead">Open an official catalogue to look up the genuine part number, then search that number here. These links open in a new tab. We do not copy their data.</p>
+  <h2>Online catalogues</h2>
+  <p class="home-lead">Open an external catalogue to look up the part number, then search that number here. These links open in a new tab. We do not copy their data.</p>
   <a class="oem-card" href="https://catalogs.ssg.asia/nissan/?lang=en" target="_blank" rel="noopener">
     <b>Nissan genuine catalogue</b>
     <span>External catalogue - find the Nissan part number, then search it here.</span>
+  </a>
+  <a class="oem-card" href="https://www.autodoc24.fr/spares/peugeot" target="_blank" rel="noopener">
+    <b>Peugeot parts (Autodoc)</b>
+    <span>External catalogue - find the part number, then search it here.</span>
   </a>
 </section>
 <!-- /efp-v17-oem-sec -->
@@ -1126,7 +1130,7 @@ function applyTheme(dark, persist){
       window.efpShowApp(null);
     }else if(hash==='#featured') onMenuGo('featured');
     else if(hash==='#vin') onMenuGo('vin');
-    else if(hash==='#oem') onMenuGo('oem');
+    else if(hash==='#oem'||hash==='#catalogues') onMenuGo('oem');
     else if(hash==='#aisin') onMenuGo('aisin');
     else if(hash==='#advanced') onMenuGo('advanced');
     else if(hash==='#oil') { if(window.efpOpenOilGuide) window.efpOpenOilGuide(); else openSheet('oil-sheet'); }
