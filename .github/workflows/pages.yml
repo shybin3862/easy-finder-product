@@ -18,6 +18,7 @@ jobs:
           [ -f app/extras.js ] && cp app/extras.js site/
           [ -f app/embeddings.json ] && cp app/embeddings.json site/
           [ -f app/pf-data.json ] && cp app/pf-data.json site/
+          [ -f app/aisin-cats.json ] && cp app/aisin-cats.json site/
           for f in icon-180 icon-192 icon-512 icon-512-maskable favicon logo; do
             base64 -d app/$f.png.b64 > site/$f.png
           done
