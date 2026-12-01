@@ -1843,6 +1843,122 @@ imgq-note, .imgq-note{font-size:13px;color:var(--cu);font-weight:700;margin:0 0 
       window.efpOpenOilGuide(r);
     }
   }
+  /* efp-v17-aisin */
+  let AISIN_CATS=null;
+  function aisinEsc(s){ return String(s||'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
+  function aisinLoad(cb){
+    if(AISIN_CATS){ cb&&cb(AISIN_CATS); return; }
+    fetch('aisin-cats.json').then(r=>r.json()).then(d=>{ AISIN_CATS=d; cb&&cb(d); }).catch(()=>{
+      if($('aisin-grid')) $('aisin-grid').innerHTML='<p class="home-lead">Could not load the category list.</p>';
+    });
+  }
+  function aisinMatches(cat){
+    const rx=new RegExp(cat.rx,'i');
+    const ex=cat.ex?new RegExp(cat.ex,'i'):null;
+    const brand=(cat.brand||'').toUpperCase();
+    return (typeof ROWS==='undefined'?[]:ROWS).filter(r=>{
+      if((r._brand||'').toUpperCase()!==brand) return false;
+      const text=(r._desc||'')+' '+(r._sku||'');
+      if(!rx.test(text)) return false;
+      if(ex && ex.test(text)) return false;
+      return true;
+    });
+  }
+  function aisinThumb(r){
+    const im=(r._imgs&&r._imgs[0]);
+    return im&&im.f?im.f:'images/approx/auto-parts-jpg.webp';
+  }
+  function aisinBadge(im){
+    if(!im) return '';
+    const k=(im.k||'').toLowerCase();
+    if(k==='approx'||k==='approximate') return `<span class="badge approx">Approximate – typical ${aisinEsc(im.typ||'part')}</span>`;
+    if(im.src) return `<span class="badge">Source: ${aisinEsc(im.src)}</span>`;
+    return '<span class="badge">Photo</span>';
+  }
+  function renderAisinGrid(){
+    const grid=$('aisin-grid'), view=$('aisin-cat-view');
+    if(!grid||!AISIN_CATS) return;
+    if(view) view.hidden=true;
+    grid.hidden=false;
+    const ready=typeof ROWS!=='undefined'&&ROWS&&ROWS.length&&ROWS[0]&&ROWS[0]._sku;
+    grid.innerHTML=(AISIN_CATS.categories||[]).map(c=>{
+      const n=ready?aisinMatches(c).length:null;
+      const count=n==null?'':(n?`<span class="aisin-n">${n} in catalogue</span>`:`<span class="aisin-n ask">Ask us for this part</span>`);
+      return `<button type="button" class="aisin-card" data-aisin="${aisinEsc(c.id)}">
+        <img src="${aisinEsc(c.photo)}" alt="" width="400" height="400" loading="lazy">
+        <b>${aisinEsc(c.name)}</b>
+        <span>${aisinEsc(c.desc)}</span>
+        ${count}
+      </button>`;
+    }).join('');
+    if($('aisin-credit')) $('aisin-credit').textContent=AISIN_CATS.credit||'Photos: aisinaftermarket.eu (official product images).';
+    const tileImg=$('aisin-tile-img');
+    if(tileImg){
+      const cats=AISIN_CATS.categories||[];
+      const pref=cats.find(c=>c.id==='clutch-kit')||cats.find(c=>c.id==='brake-pads')||cats[0];
+      if(pref&&pref.photo) tileImg.src=pref.photo;
+    }
+  }
+  function openAisinCat(id){
+    if(!AISIN_CATS) return;
+    const cat=(AISIN_CATS.categories||[]).find(c=>c.id===id);
+    if(!cat) return;
+    const grid=$('aisin-grid'), view=$('aisin-cat-view');
+    if(grid) grid.hidden=true;
+    if(view) view.hidden=false;
+    if($('aisin-cat-title')) $('aisin-cat-title').textContent=cat.name;
+    if($('aisin-cat-lead')) $('aisin-cat-lead').textContent=cat.desc||'';
+    const list=$('aisin-cat-list'), empty=$('aisin-empty');
+    const hits=aisinMatches(cat);
+    if(!hits.length){
+      if(list) list.innerHTML='';
+      if(empty) empty.hidden=false;
+      return;
+    }
+    if(empty) empty.hidden=true;
+    hits.sort((a,b)=>{
+      const pa=(a._price&&a._price[0]!=null)?0:1, pb=(b._price&&b._price[0]!=null)?0:1;
+      if(pa!==pb) return pa-pb;
+      return (a._sku||'').localeCompare(b._sku||'');
+    });
+    list.innerHTML=hits.map(r=>{
+      const im=(r._imgs&&r._imgs[0])||null;
+      return `<a class="oil-card aisin-part" href="#part=${encodeURIComponent(r._sku)}" data-aisin-sku="${aisinEsc(r._sku)}">
+        <img src="${aisinEsc(aisinThumb(r))}" alt="" width="56" height="56" loading="lazy">
+        <div><b>${aisinEsc(r._sku)}</b>
+          <div class="oil-desc">${aisinEsc(r._desc)}</div>
+          <div class="feat-brand">${aisinEsc(r._brand||'')}</div>
+          ${priceHtml(r)}${availHtml(r)}
+          ${aisinBadge(im)}
+        </div></a>`;
+    }).join('');
+  }
+  window.efpOpenAisin=function(catId){
+    window.efpCloseSheets && window.efpCloseSheets();
+    window.efpShowApp && window.efpShowApp('aisin-sec');
+    aisinLoad(function(){ renderAisinGrid(); if(catId) openAisinCat(catId); });
+  };
+  function efpInitAisin(){
+    aisinLoad(renderAisinGrid);
+    const sec=$('aisin-sec');
+    if(sec && !sec._bound){
+      sec._bound=true;
+      sec.addEventListener('click', ev=>{
+        const back=ev.target.closest && ev.target.closest('#aisin-back');
+        if(back){ ev.preventDefault(); renderAisinGrid(); return; }
+        const card=ev.target.closest && ev.target.closest('[data-aisin]');
+        if(card){ ev.preventDefault(); openAisinCat(card.getAttribute('data-aisin')); return; }
+        const skuEl=ev.target.closest && ev.target.closest('[data-aisin-sku]');
+        if(skuEl){
+          ev.preventDefault();
+          if(typeof window.efpOpenPart==='function') window.efpOpenPart(skuEl.getAttribute('data-aisin-sku'));
+        }
+      });
+    }
+    if($('aisin-tile')) $('aisin-tile').onclick=function(){ window.efpOpenAisin(); };
+  }
+  /* /efp-v17-aisin */
+
   /* /efp-v16-landing */
 
     window.efpOpenPart=function(sku){
@@ -1858,6 +1974,7 @@ imgq-note, .imgq-note{font-size:13px;color:var(--cu);font-weight:700;margin:0 0 
     if(row) row.scrollIntoView({block:'center',behavior:'smooth'});
   };
   efpInitLanding();
+  efpInitAisin();
   efpInitHome();
   efpInitDiagrams();
   efpInitAdv();
