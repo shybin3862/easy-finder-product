@@ -19,6 +19,20 @@ jobs:
           [ -f app/embeddings.json ] && cp app/embeddings.json site/
           [ -f app/pf-data.json ] && cp app/pf-data.json site/
           [ -f app/aisin-cats.json ] && cp app/aisin-cats.json site/
+          [ -f app/caltex-photos.json ] && cp app/caltex-photos.json site/
+          if [ -f app/caltex-photos.json ]; then
+            python3 - <<'PY'
+import json, base64
+from pathlib import Path
+d = json.loads(Path("app/caltex-photos.json").read_text())
+out = Path("site/images/caltex")
+out.mkdir(parents=True, exist_ok=True)
+for name, uri in d.get("files", {}).items():
+    raw = uri.split(",", 1)[1] if "," in uri else uri
+    (out / name).write_bytes(base64.b64decode(raw))
+print("caltex photos", len(d.get("files", {})))
+PY
+          fi
           for f in icon-180 icon-192 icon-512 icon-512-maskable favicon logo; do
             base64 -d app/$f.png.b64 > site/$f.png
           done
