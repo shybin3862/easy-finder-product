@@ -26,6 +26,8 @@ jobs:
             python3 -c 'import json,base64; from pathlib import Path; d=json.loads(Path("app/caltex-photos.json").read_text()); out=Path("site/images/caltex"); out.mkdir(parents=True, exist_ok=True); [out.joinpath(name).write_bytes(base64.b64decode(uri.split(",",1)[-1])) for name,uri in d.get("files",{}).items()]; print("caltex photos", len(d.get("files",{})))'
           fi
           [ -f app/cart.js ] && cp app/cart.js site/
+          [ -f app/finder.js ] && cp app/finder.js site/
+          [ -f app/finder-data.json ] && cp app/finder-data.json site/
           mkdir -p site/vendor
           [ -f app/vendor/jspdf.umd.min.js ] && cp app/vendor/jspdf.umd.min.js site/vendor/
           [ -f app/vendor/jspdf-LICENSE.txt ] && cp app/vendor/jspdf-LICENSE.txt site/vendor/
