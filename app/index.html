@@ -479,6 +479,68 @@ body.efp-app .efp-back{
 body.efp-app .wrap,body.efp-app .main{overflow:auto;-webkit-overflow-scrolling:touch}
 body.efp-app footer{background:var(--bg);position:relative;z-index:2}
 /* /efp-v17-css */
+/* efp-v19-cart-css */
+.cart-icon-btn{
+  margin-left:auto;width:40px;height:40px;padding:0!important;border-radius:50%!important;
+  display:inline-flex;align-items:center;justify-content:center;position:relative;
+  background:rgba(255,255,255,.14)!important;border:1px solid rgba(255,255,255,.35)!important;
+  color:#fff!important;box-shadow:none!important;flex-shrink:0
+}
+.cart-icon-btn:hover{background:rgba(255,255,255,.24)!important}
+.cart-icon-btn svg{width:20px;height:20px;stroke:#fff;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.theme-toggle{margin-left:8px}
+.cart-badge{
+  position:absolute;top:-4px;right:-4px;min-width:16px;height:16px;padding:0 4px;
+  border-radius:999px;background:#fff;color:#C8102E;font-size:10px;font-weight:800;
+  display:inline-flex;align-items:center;justify-content:center;line-height:1
+}
+.menu-cart-badge{position:static;margin-left:8px;background:#C8102E;color:#fff;min-width:18px;height:18px}
+.dock-cart{
+  width:52px;height:52px;padding:0!important;flex-shrink:0;border-radius:50%!important;
+  background:#fff!important;color:#111!important;border:0!important;
+  box-shadow:0 8px 28px rgba(0,0,0,.12),0 1px 3px rgba(0,0,0,.06)!important;
+  display:inline-flex;align-items:center;justify-content:center;position:relative
+}
+.dock-cart:active{transform:none}
+.dock-cart svg{width:22px;height:22px;stroke:#111;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.dock-cart .cart-badge{background:#C8102E;color:#fff}
+.cart-add{
+  margin-top:8px;padding:6px 10px!important;font-size:12px;border-radius:8px!important;
+  background:linear-gradient(180deg,#e31c3d 0%,#C8102E 55%,#9a0c22 100%)!important;color:#fff!important
+}
+.cart-add.in{background:var(--card)!important;color:var(--tx)!important;border:1px solid var(--bd)!important;box-shadow:none!important}
+.td-item .cart-add,.feat-card .cart-add,.oil-card .cart-add,.diag-item .cart-add{margin-top:6px}
+#det .cart-add{margin-top:10px;padding:8px 14px!important;font-size:14px}
+.cart-line{display:flex;gap:10px;align-items:flex-start;padding:10px 0;border-bottom:1px solid var(--bd)}
+.cart-line img,.cart-ph{width:64px;height:64px;object-fit:contain;border-radius:8px;background:#f4f4f4;border:1px solid var(--bd);flex-shrink:0}
+.cart-info{flex:1;min-width:0}
+.cart-info b{font-size:14px}
+.cart-name{font-size:12px;color:var(--tx);margin:2px 0}
+.cart-meta{font-size:12px;color:var(--mu)}
+.cart-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:8px}
+.cart-step{display:inline-flex;align-items:center;border:1px solid var(--bd);border-radius:8px;overflow:hidden;background:var(--card)}
+.cart-step button{width:32px;height:32px;padding:0!important;border-radius:0!important;background:#fff!important;color:#111!important;box-shadow:none!important;border:0!important}
+.cart-step input{width:40px;height:32px;border:0!important;text-align:center;font-weight:700;background:transparent!important;padding:0!important}
+.cart-unit,.cart-ltot{font-size:12px;margin-left:auto}
+.cart-ltot{font-weight:800}
+.cart-line.rq .cart-unit,.cart-line.rq .cart-ltot{color:#c25400}
+.cart-remove{margin-top:8px;padding:4px 10px!important;font-size:12px}
+.cart-sum{margin:14px 0;border:1px solid var(--bd);border-radius:12px;overflow:hidden;background:var(--card)}
+.cart-sum > div{display:flex;justify-content:space-between;gap:10px;padding:8px 12px;border-bottom:1px solid var(--bd)}
+.cart-sum > div:last-child{border-bottom:0}
+.cart-sum .grand{background:var(--hl, #f6f7f9);font-size:15px}
+.cart-note{color:#c25400;font-size:13px;margin:10px 0}
+.cart-fields{display:grid;gap:8px;margin:12px 0}
+.cart-fields label{display:flex;flex-direction:column;gap:4px;font-size:12px;font-weight:700;color:var(--mu)}
+.cart-fields input,.cart-fields textarea{font-weight:400;color:var(--tx);border:1px solid var(--bd);border-radius:8px;padding:8px 10px;font:14px system-ui,Segoe UI,Arial,sans-serif;background:var(--card)}
+.cart-actions{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 24px}
+.badge.brand{background:#1f2a44;color:#fff}
+
+body.efp-cart .top,body.efp-cart .tbl,body.efp-cart #cat-status,body.efp-cart>footer{display:none}
+body.efp-cart #home-front{display:block!important}
+body.efp-cart #cart-sec{padding-bottom:8px}
+/* /efp-v19-cart-css */
+
 
 </style>
 </head>
@@ -994,6 +1056,7 @@ function applyTheme(dark, persist){
     document.documentElement.classList.remove('efp-skip-land');
     document.body.classList.remove('efp-land');
     document.body.classList.add('efp-app');
+    document.body.classList.toggle('efp-cart', section==='cart-sec');
     setThemeColor(document.documentElement.classList.contains('dark')?'#3a0a10':'#C8102E');
     var front=$('home-front');
     if(front){
@@ -1003,6 +1066,7 @@ function applyTheme(dark, persist){
         var show={}; show[section]=1;
         if(section==='vin-sec'||section==='oem-sec'){ show['vin-sec']=1; show['oem-sec']=1; }
         secs.forEach(function(s){ var on=!!show[s.id]; s.hidden=!on; if(on) s.removeAttribute('hidden'); });
+        if(section==='cart-sec'){ var det=$('det'); if(det) det.classList.remove('open'); }
         var el=$(section);
         if(el) setTimeout(function(){ el.scrollIntoView({block:'start',behavior:'smooth'}); }, 50);
       }else{
@@ -1053,12 +1117,13 @@ function applyTheme(dark, persist){
       if(side) side.scrollIntoView({block:'start',behavior:'smooth'});
       return;
     }
-    var map={featured:'featured-sec',vin:'vin-sec',oem:'oem-sec',aisin:'aisin-sec',variant:'variant-sec',advanced:'adv-sec',diagrams:'diagram-sec',myphotos:'myphotos-sec'};
+    var map={featured:'featured-sec',vin:'vin-sec',oem:'oem-sec',aisin:'aisin-sec',variant:'variant-sec',advanced:'adv-sec',diagrams:'diagram-sec',myphotos:'myphotos-sec',cart:'cart-sec'};
     var sec=map[go];
     if(sec){
       window.efpShowApp(sec);
       if(go==='myphotos' && typeof window.efpOpenMyPhotos==='function') window.efpOpenMyPhotos();
       if(go==='aisin' && typeof window.efpOpenAisin==='function') window.efpOpenAisin();
+      if(go==='cart' && typeof window.efpOpenCart==='function') window.efpOpenCart();
     }
   }
   function bind(){
@@ -1138,6 +1203,7 @@ function applyTheme(dark, persist){
     else if(hash==='#oem'||hash==='#catalogues') onMenuGo('oem');
     else if(hash==='#aisin') onMenuGo('aisin');
     else if(hash==='#advanced') onMenuGo('advanced');
+    else if(hash==='#cart') onMenuGo('cart');
     else if(hash==='#oil') { if(window.efpOpenOilGuide) window.efpOpenOilGuide(); else openSheet('oil-sheet'); }
     else { setThemeColor('#ffffff'); }
   }
@@ -1153,7 +1219,9 @@ function applyTheme(dark, persist){
 })();
 </script>
 
+<script src="vendor/jspdf.umd.min.js"></script>
 <script src="extras.js"></script>
+<script src="cart.js"></script>
 
 <script>
 (function(){
@@ -1166,6 +1234,7 @@ function applyTheme(dark, persist){
     if(st) st.textContent='Loading the catalogue so this part can be opened…';
   }
   document.addEventListener('click',function(e){
+    if(e.target.closest && e.target.closest('[data-cart-add], [data-cart-open], #cart-sec')) return;
     var c=e.target.closest && e.target.closest('#featured-sec [data-sku], #diag-pop [data-sku]');
     if(!c) return;
     e.preventDefault();

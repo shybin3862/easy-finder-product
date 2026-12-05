@@ -112,7 +112,29 @@
     for(const [name,rx] of SUB_RULES){ if(rx.test(d)) return name; }
     return SUB_FALLBACK[cat||'']||'automotive spare part';
   }
-  function shippedImgs(sku, desc, cat){
+  const BATT_PHOTOS={
+    FIAMM:{f:'images/batteries/fiamm.webp',k:'brand',typ:'battery',src:'FIAMM Energy Technology (fiamm.com)',page:'https://www.fiamm.com/en/europe/mobility/products/product/titanium-pro/',credit:'Official FIAMM Titanium Pro pack shot'},
+    TUFLONG:{f:'images/batteries/tuflong.webp',k:'brand',typ:'battery',src:'Energywith (energy-with.com)',page:'https://www.energy-with.com/en/wp-content/uploads/2026/02/Global-catalog-GC_EN03_A4_lite.pdf',credit:'Official Energywith / Tuflong automotive catalogue, PREMIUM PLUS pack shot'},
+    CAMEL:{f:'images/batteries/camel.webp',k:'brand',typ:'battery',src:'Camel Group (camel-batteries.com)',page:'https://www.camel-batteries.com/photo/pd111879241-bci_12v_lead_acid_starter_battery_jis_suv_car_starter_battery.jpg',credit:'Official Camel Group starter-battery product photo'},
+    'BGP-BMW':{f:'images/batteries/bmw.webp',k:'brand',typ:'battery',src:'Baum BMW (baum-bmwshop24.de)',page:'https://www.baum-bmwshop24.de/p/bmw-original-bmw-agm-batterie-61217604808',credit:'Official BMW AGM battery photo from Baum BMW dealer shop'}
+  };
+  function isStarterBattery(desc){
+    const d=String(desc||'');
+    if(!/\bBATTERY\b/i.test(d)) return false;
+    if(/\b(GREASE|COVER|ANALYZER|TRAY|HOLDER|CABLE|BRACKET|SENSOR|SWITCH|CHARGER|TRANSMITTER|CARD KEY|FOR REMOTE|SUPPORT BATTERY|HV SUPPLY)\b/i.test(d)) return false;
+    if(/\bCLAMP\b/i.test(d)) return false;
+    if(/\bTERMINAL\b/i.test(d) && !/\bSMALL TERMINAL\b/i.test(d)) return false;
+    return true;
+  }
+  function battBrandPhoto(brand, desc){
+    if(!isStarterBattery(desc)) return null;
+    const key=String(brand||'').toUpperCase().trim();
+    return BATT_PHOTOS[key]||null;
+  }
+  function shippedImgs(sku, desc, cat, brand){
+    const br=brand|| (typeof bySku!=='undefined' && bySku[sku] && bySku[sku]._brand) || '';
+    const batt=battBrandPhoto(br, desc);
+    if(batt) return [Object.assign({},batt)];
     if(IMGS[sku]&&IMGS[sku].length) return IMGS[sku];
     const t=subtypeOf(desc, cat);
     const rec=APPROX[t];
@@ -174,7 +196,7 @@
   ROWS.forEach(r=>{
     r._price=PRICES[r._sku]||null;
     r._xrefs=XREFS[r._sku]||[];
-    r._imgs=shippedImgs(r._sku,r._desc,r._cat);
+    r._imgs=shippedImgs(r._sku,r._desc,r._cat,r._brand);
     if(r._xrefs.length){
       r.u+=' '+r._xrefs.join(' ').toUpperCase();
       r.k+=' '+r._xrefs.map(N).join(' ');
@@ -191,11 +213,12 @@
     else if(typ==='control arm'||typ==='control arm bush'||typ==='control arm ball joint') r._cat='Control arm';
     if(r._cat==='Upper arm'||r._cat==='Lower arm'||r._cat==='Control arm'){
       /* refresh approx thumb now that the subtype is known */
-      if(!(IMGS[r._sku]&&IMGS[r._sku].length)) r._imgs=shippedImgs(r._sku,r._desc,r._cat);
+      if(!(IMGS[r._sku]&&IMGS[r._sku].length)) r._imgs=shippedImgs(r._sku,r._desc,r._cat,r._brand);
     }
   });
   const bySku={};
   ROWS.forEach(r=>{ bySku[r._sku]=r; });
+  window.efpFindPart=function(sku){ return bySku[sku]||ROWS.find(x=>x._sku===sku)||null; };
 
   /* ---------- DOM chrome ---------- */
   const style=document.createElement('style');
@@ -311,6 +334,7 @@ imgq-note, .imgq-note{font-size:13px;color:var(--cu);font-weight:700;margin:0 0 
     t.textContent=msg; t.classList.add('show');
     clearTimeout(toastT); toastT=setTimeout(()=>t.classList.remove('show'), 1800);
   }
+  window.efpToast=toast;
   function openLightbox(src){
     const lb=$('lb'); const img=lb.querySelector('img');
     img.src=src; lb.classList.add('open');
@@ -354,6 +378,9 @@ imgq-note, .imgq-note{font-size:13px;color:var(--cu);font-weight:700;margin:0 0 
     const k=(im.k||'photo').toLowerCase();
     if(k==='diagram') return 'Diagram';
     if(k==='image') return 'Image';
+    if(k==='brand'||k==='brand photo'){
+      return 'Brand photo'+(im.src?' · '+im.src:'');
+    }
     if(k==='approx'||k==='approximate'){
       const t=im.typ||im.t||'part';
       return 'Approximate – typical '+t;
@@ -392,7 +419,7 @@ imgq-note, .imgq-note{font-size:13px;color:var(--cu);font-weight:700;margin:0 0 
       const imgs=r._dispImgs||r._imgs;
       const my=ownSkuSet.has(r._sku)?'<span class="badge own">My photo</span> ':'';
       return `<tr data-i="${i}">
-        <td><div class="td-item">${thumbHtml(imgs)}<div><b>${esc(r._sku)}</b> ${my}${priceHtml(r)}${xrefHtml(r,false)}${score}</div></div></td>
+        <td><div class="td-item">${thumbHtml(imgs)}<div><b>${esc(r._sku)}</b> ${my}${priceHtml(r)}${typeof window.efpCartBtnHtml==='function'?window.efpCartBtnHtml(r._sku):''}${xrefHtml(r,false)}${score}</div></div></td>
         <td>${esc(r._desc)}</td>
         <td>${esc(r._brand)}</td>
         <td>${appText(r).map(x=>'<span class="tag">'+esc(x)+'</span>').join(' ')}</td>
@@ -477,6 +504,7 @@ imgq-note, .imgq-note{font-size:13px;color:var(--cu);font-weight:700;margin:0 0 
 
   $('tb').onclick=e=>{
     if(e.target.closest('.xchip,.xmore')) return;
+    if(e.target.closest && e.target.closest('[data-cart-add]')) return;
     const full=e.target.closest('img[data-full]');
     if(full){ e.stopPropagation(); openLightbox(full.dataset.full); return; }
     const t=e.target.closest('tr[data-i]'); if(!t) return;
@@ -496,6 +524,7 @@ imgq-note, .imgq-note{font-size:13px;color:var(--cu);font-weight:700;margin:0 0 
       <h2>${esc(r._sku)}</h2>
       ${priceDetail(r)}
       <div class="k">Availability</div>${availHtml(r)}
+      <div class="cart-add-wrap">${typeof window.efpCartBtnHtml==='function'?window.efpCartBtnHtml(r._sku):''}</div>
       <div class="k">Description</div>${esc(r._desc)}
       <div class="k">Brand</div>${esc(r._brand)}
       <div class="k">Category</div>${esc(r._cat)}
@@ -1305,7 +1334,7 @@ imgq-note, .imgq-note{font-size:13px;color:var(--cu);font-weight:700;margin:0 0 
         const im=(r._dispImgs||r._imgs||[])[0];
         const img=im&&im.f?`<img src="${esc(im.f)}" alt="${esc(kindLabel(im))}">`:'';
         const pr=(r._price&&r._price[0]!=null)?`AED ${Number(r._price[0]).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2})} incl. 5% VAT`:'Price on request';
-        return `<div class="diag-item" data-sku="${esc(r._sku)}">${img}<div><b>${esc(r._sku)}</b> · ${esc(r._brand)}<div>${esc(r._desc)}</div><div>${pr} · ${availText(r)}</div></div></div>`;
+        return `<div class="diag-item" data-sku="${esc(r._sku)}">${img}<div><b>${esc(r._sku)}</b> · ${esc(r._brand)}<div>${esc(r._desc)}</div><div>${pr} · ${availText(r)}</div>${typeof window.efpCartBtnHtml==='function'?window.efpCartBtnHtml(r._sku):''}</div></div>`;
       }).join(''):'<p class="home-lead">No matching parts in the catalogue for this selection.</p>'}`;
     // highlight
     document.querySelectorAll('.hot').forEach(g=>g.style.opacity=g.dataset.hot===hotId?'1':'.65');
@@ -1741,6 +1770,7 @@ imgq-note, .imgq-note{font-size:13px;color:var(--cu);font-weight:700;margin:0 0 
             <div class="oil-desc">${oilEsc(r._desc)}</div>
             <div class="feat-brand">${oilEsc(r._brand||'')} · ${oilEsc(r._sub||r._cat||'')}</div>
             ${pr}${av}
+            ${typeof window.efpCartBtnHtml==='function'?window.efpCartBtnHtml(r._sku):''}
           </div></a>`;
       }).join('');
     }
@@ -1820,6 +1850,7 @@ imgq-note, .imgq-note{font-size:13px;color:var(--cu);font-weight:700;margin:0 0 
     const oilBody=$('oil-body');
     if(oilBody){
       oilBody.addEventListener('click', ev=>{
+        if(ev.target.closest && ev.target.closest('[data-cart-add]')) return;
         const skuBtn=ev.target.closest && ev.target.closest('[data-oil-sku]');
         if(skuBtn){
           ev.preventDefault();
@@ -1930,6 +1961,7 @@ imgq-note, .imgq-note{font-size:13px;color:var(--cu);font-weight:700;margin:0 0 
           <div class="feat-brand">${aisinEsc(r._brand||'')}</div>
           ${priceHtml(r)}${availHtml(r)}
           ${aisinBadge(im)}
+          ${typeof window.efpCartBtnHtml==='function'?window.efpCartBtnHtml(r._sku):''}
         </div></a>`;
     }).join('');
   }
@@ -1944,6 +1976,7 @@ imgq-note, .imgq-note{font-size:13px;color:var(--cu);font-weight:700;margin:0 0 
     if(sec && !sec._bound){
       sec._bound=true;
       sec.addEventListener('click', ev=>{
+        if(ev.target.closest && ev.target.closest('[data-cart-add]')) return;
         const back=ev.target.closest && ev.target.closest('#aisin-back');
         if(back){ ev.preventDefault(); renderAisinGrid(); return; }
         const card=ev.target.closest && ev.target.closest('[data-aisin]');
@@ -1979,6 +2012,7 @@ imgq-note, .imgq-note{font-size:13px;color:var(--cu);font-weight:700;margin:0 0 
   efpInitDiagrams();
   efpInitAdv();
   efpInitMyPhotos();
+  if(typeof window.efpCartRefresh==='function') window.efpCartRefresh();
   if(window._efpOpenSku) window.efpOpenPart(window._efpOpenSku);
   }
 
