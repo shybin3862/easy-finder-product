@@ -16,6 +16,7 @@ jobs:
           mkdir site
           cp app/index.html app/manifest.json app/sw.js site/
           [ -f app/extras.js ] && cp app/extras.js site/
+          [ -f app/diagrams.js ] && cp app/diagrams.js site/
           [ -f app/embeddings.json ] && cp app/embeddings.json site/
           [ -f app/pf-data.json ] && cp app/pf-data.json site/
           [ -f app/price-corrections.json ] && cp app/price-corrections.json site/
