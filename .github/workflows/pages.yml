@@ -44,11 +44,7 @@ jobs:
             base64 -d app/assets.tar.b64 | tar -x -C site
           fi
           if [ -f app/price-corrections.json ] && [ -f site/pf-data.json ]; then
-            python3 -c 'import json; from pathlib import Path; pf=json.loads(Path("site/pf-data.json").read_text()); corr=json.loads(Path("app/price-corrections.json").read_text()); n=0
-for sku,rec in corr.get("prices",{}).items():
-    if sku in pf.get("prices",{}):
-        row=list(pf["prices"][sku]); row[0]=rec["v"]; row[1]=rec["e"]; pf["prices"][sku]=row; n+=1
-Path("site/pf-data.json").write_text(json.dumps(pf,separators=(",",":"),ensure_ascii=False),encoding="utf-8"); print("price corrections applied",n)'
+            python3 app/apply-price-corrections.py site/pf-data.json app/price-corrections.json
           fi
           touch site/.nojekyll
           printf 'User-agent: *\nDisallow: /\n' > site/robots.txt
