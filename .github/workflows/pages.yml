@@ -28,6 +28,7 @@ jobs:
           [ -f app/cart.js ] && cp app/cart.js site/
           [ -f app/finder.js ] && cp app/finder.js site/
           [ -f app/finder-data.json ] && cp app/finder-data.json site/
+          [ -f app/vin.js ] && cp app/vin.js site/
           mkdir -p site/vendor
           [ -f app/vendor/jspdf.umd.min.js ] && cp app/vendor/jspdf.umd.min.js site/vendor/
           [ -f app/vendor/jspdf-LICENSE.txt ] && cp app/vendor/jspdf-LICENSE.txt site/vendor/
