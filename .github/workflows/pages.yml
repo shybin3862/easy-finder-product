@@ -39,6 +39,11 @@ jobs:
             base64 -d app/$f.png.b64 > site/$f.png
           done
           base64 -d app/favicon.ico.b64 > site/favicon.ico
+          if [ -f app/land-hero.webp.b64 ]; then
+            mkdir -p site/images
+            base64 -d app/land-hero.webp.b64 > site/images/land-hero.webp
+            echo "land-hero $(wc -c < site/images/land-hero.webp)"
+          fi
           if [ -f app/assets.tar.gz.b64 ]; then
             base64 -d app/assets.tar.gz.b64 | tar -xz -C site
           elif ls app/assets.tar.gz.b64.p* >/dev/null 2>&1; then
