@@ -36,10 +36,14 @@ jobs:
           if [ -f app/battery-photos.json ]; then
             python3 -c 'import json,base64; from pathlib import Path; d=json.loads(Path("app/battery-photos.json").read_text()); out=Path("site/images/batteries"); out.mkdir(parents=True, exist_ok=True); [out.joinpath(name).write_bytes(base64.b64decode(uri.split(",",1)[-1])) for name,uri in d.get("files",{}).items()]; print("battery photos", len(d.get("files",{})))'
           fi
-          for f in icon-180 icon-192 icon-512 icon-512-maskable favicon logo; do
-            base64 -d app/$f.png.b64 > site/$f.png
+          for f in icon-180 icon-192 icon-384 icon-512 icon-512-maskable favicon logo; do
+            [ -f app/$f.png.b64 ] && base64 -d app/$f.png.b64 > site/$f.png
           done
           base64 -d app/favicon.ico.b64 > site/favicon.ico
+          if [ -f app/splash-images.tar.gz.b64 ]; then
+            base64 -d app/splash-images.tar.gz.b64 | tar -xz -C site
+            echo "splash images $(ls site/splash-*.png 2>/dev/null | wc -l)"
+          fi
           if [ -f app/land-hero.webp.b64 ]; then
             mkdir -p site/images
             base64 -d app/land-hero.webp.b64 > site/images/land-hero.webp
