@@ -731,8 +731,8 @@ footer{padding:var(--s3) var(--s4)}
 .land-emblem picture,
 .land-emblem img{
   display:block;
-  width:80vw;
-  max-width:340px;
+  width:58vw;
+  max-width:280px;
   height:auto;
   object-fit:contain;
 }
@@ -749,20 +749,15 @@ footer{padding:var(--s3) var(--s4)}
 #efp-land .land-hero img{max-height:none}
 @media(min-width:800px){
   #efp-land{
-    grid-template-rows:auto auto auto auto;
-    align-content:start;
+    grid-template-rows:auto auto 1fr auto;
   }
   .land-top{grid-row:1}
-  .land-emblem{grid-column:1/-1;grid-row:2;padding:6px 0 0}
+  .land-emblem{grid-column:1/-1;grid-row:2;padding:16px 0 0}
   .land-emblem picture,
-  .land-emblem img{width:320px;max-width:320px}
-  .land-copy{grid-row:3;padding-top:4px}
-  .land-h{font-size:56px}
-  .land-hero{grid-column:2;grid-row:3/5;flex:none;min-height:0;overflow:hidden;align-self:stretch}
-  #efp-land .land-hero img{max-height:100%;width:100%;height:100%;object-fit:contain;object-position:center}
-  .land-actions{grid-row:4;padding-top:4px;padding-bottom:0;gap:6px}
-  .land-brand{padding:4px 14px 4px 6px !important}
-  .land-brand img{width:48px;height:48px}
+  .land-emblem img{width:240px;max-width:280px}
+  .land-copy{grid-row:3}
+  .land-hero{grid-column:2;grid-row:3/5;flex:none;min-height:0}
+  .land-actions{grid-row:4}
 }
 
 /* bottom dock */
@@ -1131,7 +1126,7 @@ html.dark #finder-sec .pf-search input{color:var(--carbon-text) !important}
   </div>
   <div class="land-emblem">
     <picture>
-      <source type="image/webp" srcset="images/brand-emblem.webp 1x, images/brand-emblem@2x.webp 2x" sizes="(min-width:800px) 320px, min(80vw, 340px)">
+      <source type="image/webp" srcset="images/brand-emblem.webp 1x, images/brand-emblem@2x.webp 2x" sizes="(min-width:800px) 240px, min(58vw, 280px)">
       <img src="images/brand-emblem.jpg" width="560" height="560" alt="SERCH FINDER Automotive Products" decoding="async">
     </picture>
   </div>
