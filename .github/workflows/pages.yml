@@ -29,9 +29,12 @@ jobs:
           [ -f app/finder.js ] && cp app/finder.js site/
           [ -f app/finder-data.json ] && cp app/finder-data.json site/
           [ -f app/vin.js ] && cp app/vin.js site/
+          [ -f app/scan.js ] && cp app/scan.js site/
           mkdir -p site/vendor
           [ -f app/vendor/jspdf.umd.min.js ] && cp app/vendor/jspdf.umd.min.js site/vendor/
           [ -f app/vendor/jspdf-LICENSE.txt ] && cp app/vendor/jspdf-LICENSE.txt site/vendor/
+          [ -f app/vendor/zxing.min.js ] && cp app/vendor/zxing.min.js site/vendor/
+          [ -f app/vendor/zxing-LICENSE.txt ] && cp app/vendor/zxing-LICENSE.txt site/vendor/
           [ -f app/battery-photos.json ] && cp app/battery-photos.json site/
           if [ -f app/battery-photos.json ]; then
             python3 -c 'import json,base64; from pathlib import Path; d=json.loads(Path("app/battery-photos.json").read_text()); out=Path("site/images/batteries"); out.mkdir(parents=True, exist_ok=True); [out.joinpath(name).write_bytes(base64.b64decode(uri.split(",",1)[-1])) for name,uri in d.get("files",{}).items()]; print("battery photos", len(d.get("files",{})))'
