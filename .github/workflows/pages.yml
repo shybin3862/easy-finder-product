@@ -30,6 +30,7 @@ jobs:
           [ -f app/finder-data.json ] && cp app/finder-data.json site/
           [ -f app/vin.js ] && cp app/vin.js site/
           [ -f app/scan.js ] && cp app/scan.js site/
+          [ -f app/photoid.js ] && cp app/photoid.js site/
           mkdir -p site/vendor
           [ -f app/vendor/jspdf.umd.min.js ] && cp app/vendor/jspdf.umd.min.js site/vendor/
           [ -f app/vendor/jspdf-LICENSE.txt ] && cp app/vendor/jspdf-LICENSE.txt site/vendor/
@@ -59,6 +60,11 @@ jobs:
               echo "$f $(wc -c < "site/images/$f")"
             fi
           done
+          if ls app/tesseract-bundle.tar.gz.b64.p* >/dev/null 2>&1; then
+            mkdir -p site/vendor
+            cat app/tesseract-bundle.tar.gz.b64.p* | base64 -d | tar -xz -C site
+            echo "tesseract files $(ls site/vendor/tesseract | wc -l)"
+          fi
           if [ -f app/assets.tar.gz.b64 ]; then
             base64 -d app/assets.tar.gz.b64 | tar -xz -C site
           elif ls app/assets.tar.gz.b64.p* >/dev/null 2>&1; then
