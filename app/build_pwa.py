@@ -13,7 +13,7 @@ SRC_HTML = Path("/workspace/product-finder/SHYBIN-Application-Finder-v2.html")
 XLSX = Path("/workspace/catalogue-verification/catalogue_verification_mismatches.xlsx")
 DATA_JSON = Path("/workspace/product-finder/data.json")
 CSV_OUT = ROOT / "added-vehicles-review.csv"
-SW_CACHE = "efp-v40"
+SW_CACHE = "efp-v41"
 
 def make_sw(extra_urls=None):
     urls = ['./','./index.html','./manifest.json','./icon-192.png','./icon-512.png','./icon-512-maskable.png','./icon-180.png','./favicon.png','./favicon.ico','./logo.png','./extras.js','./embeddings.json','./pf-data.json']
