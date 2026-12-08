@@ -46,7 +46,7 @@ def make_sw(extra_urls=None):
         "  e.respondWith(caches.match(e.request,{ignoreSearch:true}).then(r=>r||fetch(e.request).then(res=>{\n"
         "    if(local && res.ok){const cp=res.clone();caches.open(C).then(c=>c.put(e.request,cp));}\n"
         "    return res;\n"
-        "  }).catch(()=>caches.match('./index.html')));\n"
+        "  }).catch(()=>caches.match('./index.html'))));\n"
         "});\n"
     )
 
@@ -225,7 +225,7 @@ self.addEventListener('fetch',e=>{{
   e.respondWith(caches.match(e.request,{{ignoreSearch:true}}).then(r=>r||fetch(e.request).then(res=>{{
     if(local && res.ok){{const cp=res.clone();caches.open(C).then(c=>c.put(e.request,cp));}}
     return res;
-  }}).catch(()=>caches.match('./index.html')));
+  }}).catch(()=>caches.match('./index.html'))));
 }});
 """
 
