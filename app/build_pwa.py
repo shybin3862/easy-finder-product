@@ -13,7 +13,11 @@ SRC_HTML = Path("/workspace/product-finder/SHYBIN-Application-Finder-v2.html")
 XLSX = Path("/workspace/catalogue-verification/catalogue_verification_mismatches.xlsx")
 DATA_JSON = Path("/workspace/product-finder/data.json")
 CSV_OUT = ROOT / "added-vehicles-review.csv"
-SW_CACHE = "efp-v43"
+SW_CACHE = "efp-v44"
+SW_MODELS = "efp-models"
+SW_HEAVY = r"/\/vendor\/(dino|ort|tesseract)\//"
+# v43+: heavy model files live in a permanent cache (M) and survive version bumps
+SW_BODY = "self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(A)));self.skipWaiting();});\nself.addEventListener('activate',e=>{e.waitUntil((async()=>{\n  const keys=await caches.keys();\n  const m=await caches.open(M);\n  for(const k of keys){\n    if(k===C||k===M) continue;\n    /* keep the large photo model / text reader files from an older version so they are not downloaded again */\n    try{\n      const old=await caches.open(k);\n      const rq=await old.keys();\n      for(const r of rq){\n        if(HEAVY.test(r.url) && !(await m.match(r))){ const resp=await old.match(r); if(resp) await m.put(r,resp); }\n      }\n    }catch(err){}\n    await caches.delete(k);\n  }\n  await self.clients.claim();\n})());});\nself.addEventListener('fetch',e=>{\n  if(e.request.method!=='GET')return;\n  const u=new URL(e.request.url);\n  const local=u.origin===location.origin;\n  e.respondWith(caches.match(e.request,{ignoreSearch:true}).then(r=>r||fetch(e.request).then(res=>{\n    if(local && res.ok){const cp=res.clone();caches.open(HEAVY.test(u.pathname)?M:C).then(c=>c.put(e.request,cp));}\n    return res;\n  }).catch(()=>caches.match('./index.html'))));\n});\n"
 
 def make_sw(extra_urls=None):
     urls = ['./','./index.html','./manifest.json','./icon-192.png','./icon-512.png','./icon-512-maskable.png','./icon-180.png','./favicon.png','./favicon.ico','./logo.png','./extras.js','./embeddings.json','./pf-data.json']
@@ -35,20 +39,7 @@ def make_sw(extra_urls=None):
         if u not in seen:
             seen.add(u); out.append(u)
     listed = ", ".join(repr(u) for u in out)
-    return (
-        f"const C='{SW_CACHE}';const A=[{listed}];\n"
-        "self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(A)));self.skipWaiting();});\n"
-        "self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==C).map(x=>caches.delete(x)))));self.clients.claim();});\n"
-        "self.addEventListener('fetch',e=>{\n"
-        "  if(e.request.method!=='GET')return;\n"
-        "  const u=new URL(e.request.url);\n"
-        "  const local=u.origin===location.origin;\n"
-        "  e.respondWith(caches.match(e.request,{ignoreSearch:true}).then(r=>r||fetch(e.request).then(res=>{\n"
-        "    if(local && res.ok){const cp=res.clone();caches.open(C).then(c=>c.put(e.request,cp));}\n"
-        "    return res;\n"
-        "  }).catch(()=>caches.match('./index.html'))));\n"
-        "});\n"
-    )
+    return f"const C='{SW_CACHE}';const M='{SW_MODELS}';const HEAVY={SW_HEAVY};const A=[{listed}];\n" + SW_BODY
 
 
 sys.path.insert(0, str(Path("/workspace/product-finder")))
@@ -215,19 +206,7 @@ SW_REG = """
 <script>if('serviceWorker' in navigator){addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));}</script>
 """
 
-SW_JS = f"""const C='{SW_CACHE}';const A=['./','./index.html','./manifest.json','./icon-192.png','./icon-512.png','./icon-512-maskable.png','./icon-180.png','./favicon.png','./favicon.ico','./logo.png','./extras.js','./embeddings.json'];
-self.addEventListener('install',e=>{{e.waitUntil(caches.open(C).then(c=>c.addAll(A)));self.skipWaiting();}});
-self.addEventListener('activate',e=>{{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==C).map(x=>caches.delete(x)))));self.clients.claim();}});
-self.addEventListener('fetch',e=>{{
-  if(e.request.method!=='GET')return;
-  const u=new URL(e.request.url);
-  const local=u.origin===location.origin;
-  e.respondWith(caches.match(e.request,{{ignoreSearch:true}}).then(r=>r||fetch(e.request).then(res=>{{
-    if(local && res.ok){{const cp=res.clone();caches.open(C).then(c=>c.put(e.request,cp));}}
-    return res;
-  }}).catch(()=>caches.match('./index.html'))));
-}});
-"""
+SW_JS = make_sw()
 
 MANIFEST = {
     "name": "Easy Finder Product",
